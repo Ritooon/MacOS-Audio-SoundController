@@ -16,9 +16,13 @@ struct OrpheusApp: App {
             tapFactory: ProcessTapFactory(),
             settings: SettingsStore()
         )
-        // Processed apps follow the system output device.
+        // Apps without a chosen device follow the system output device.
         audio.onOutputDeviceChange = { [weak appAudio] device in
             appAudio?.setOutputDevice(uid: device?.uid)
+        }
+        // Apps whose chosen device disconnects fall back to the system output until it returns.
+        audio.onOutputDevicesChange = { [weak appAudio] devices in
+            appAudio?.setAvailableOutputDevices(uids: Set(devices.map(\.uid)))
         }
         // Start right away so the menu-bar icon reflects the state before the panel opens,
         // and saved per-app volumes are applied at login.

@@ -1,8 +1,9 @@
 # Orpheus
 
 Orpheus is a native macOS menu-bar app for controlling system audio: choose the output,
-input and sound-effects devices and adjust their volume from one panel. Per-app routing,
-volume and boost (CoreAudio Process Taps) come in later milestones.
+input and sound-effects devices and adjust their volume from one panel, and, per app, set
+the volume (with a boost up to 300 %), mute it, or send it to its own output device
+(CoreAudio Process Taps).
 
 - macOS 14.2 or later
 - Xcode 16 or later

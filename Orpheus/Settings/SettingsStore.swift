@@ -6,13 +6,16 @@ enum SettingsKey: String, CaseIterable {
     case appVolumes = "app.volumes"
     /// Muted apps, `[bundleID: Bool]`.
     case appMutes = "app.mutes"
+    /// The output device chosen per app, `[bundleID: deviceUID]`. Absent means the app
+    /// follows the system output device.
+    case appOutputDevices = "app.outputDevices"
     /// The selected panel theme, a ``ThemeID`` raw value. Read and written with `@AppStorage`.
     case themeID = "theme.id"
 }
 
 /// Persists user preferences. Per-app settings are keyed by bundle identifier.
 ///
-/// Default values (100 %, not muted) are not stored, so an app returns to the normal
+/// Default values (100 %, not muted, system output) are not stored, so an app returns to the normal
 /// system behaviour once reset.
 final class SettingsStore {
     private let defaults: UserDefaults
@@ -55,6 +58,23 @@ final class SettingsStore {
         var values = (dictionary(.appMutes) as? [String: Bool]) ?? [:]
         values[appID] = muted ? true : nil
         defaults.set(values, forKey: SettingsKey.appMutes.rawValue)
+    }
+
+    /// The output device chosen for an app.
+    /// - Parameter appID: The app's bundle identifier.
+    /// - Returns: The device UID, or `nil` when the app follows the system output.
+    func appOutputDeviceUID(for appID: String) -> String? {
+        (dictionary(.appOutputDevices) as? [String: String])?[appID]
+    }
+
+    /// Saves the output device of an app; `nil` removes the entry.
+    /// - Parameters:
+    ///   - uid: The device UID, or `nil` to follow the system output.
+    ///   - appID: The app's bundle identifier.
+    func setAppOutputDeviceUID(_ uid: String?, for appID: String) {
+        var values = (dictionary(.appOutputDevices) as? [String: String]) ?? [:]
+        values[appID] = uid
+        defaults.set(values, forKey: SettingsKey.appOutputDevices.rawValue)
     }
 
     private func dictionary(_ key: SettingsKey) -> [String: Any]? {
