@@ -41,6 +41,9 @@ final class SystemAudioModel {
 
     /// Called after a refresh when the default output device changes, with the new device.
     @ObservationIgnored var onOutputDeviceChange: (@MainActor (AudioDevice?) -> Void)?
+    /// Called after a refresh when the set of connected output devices changes (and after the
+    /// first refresh), with the output devices.
+    @ObservationIgnored var onOutputDevicesChange: (@MainActor ([AudioDevice]) -> Void)?
 
     @ObservationIgnored private let provider: AudioDeviceProviding
     @ObservationIgnored private let logger = Logger(
@@ -51,6 +54,8 @@ final class SystemAudioModel {
     /// devices present at launch do not trigger a toast.
     @ObservationIgnored private var knownDevices: [String: AudioDevice]?
     @ObservationIgnored private var refreshScheduled = false
+    /// Output device UIDs reported by the last ``onOutputDevicesChange`` call.
+    @ObservationIgnored private var reportedOutputUIDs: Set<String>?
 
     /// Creates a model.
     /// - Parameter provider: The source of device information.
@@ -100,6 +105,11 @@ final class SystemAudioModel {
         output = makeState(for: .output, from: devices)
         input = makeState(for: .input, from: devices)
         soundEffects = makeState(for: .soundEffects, from: devices)
+        let outputUIDs = Set(output.devices.map(\.uid))
+        if outputUIDs != reportedOutputUIDs {
+            reportedOutputUIDs = outputUIDs
+            onOutputDevicesChange?(output.devices)
+        }
         if output.selectedDevice?.uid != previousOutputUID {
             onOutputDeviceChange?(output.selectedDevice)
         }

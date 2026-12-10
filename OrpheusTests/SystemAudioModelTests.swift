@@ -231,4 +231,16 @@ struct SystemAudioModelTests {
 
         #expect(reported == [speakers.uid, headphones.uid])
     }
+
+    @Test func outputDeviceListChangesAreReported() {
+        let (model, mock) = makeModel()
+        var reported: [Set<String>] = []
+        model.onOutputDevicesChange = { reported.append(Set($0.map(\.uid))) }
+        model.refresh()
+        model.refresh()
+        mock.devices.removeAll { $0.id == headphones.id }
+        model.refresh()
+
+        #expect(reported == [[speakers.uid, headphones.uid], [speakers.uid]])
+    }
 }

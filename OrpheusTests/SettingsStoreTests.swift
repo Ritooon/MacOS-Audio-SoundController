@@ -42,4 +42,16 @@ struct SettingsStoreTests {
         store.setAppMuted(false, for: "com.example.a")
         #expect(!store.isAppMuted("com.example.a"))
     }
+
+    @Test func outputDeviceIsSavedAndCleared() {
+        let store = makeStore()
+        #expect(store.appOutputDeviceUID(for: "com.example.a") == nil)
+
+        store.setAppOutputDeviceUID("hdmi-uid", for: "com.example.a")
+        #expect(store.appOutputDeviceUID(for: "com.example.a") == "hdmi-uid")
+        #expect(store.appOutputDeviceUID(for: "com.example.b") == nil)
+
+        store.setAppOutputDeviceUID(nil, for: "com.example.a")
+        #expect(store.appOutputDeviceUID(for: "com.example.a") == nil)
+    }
 }

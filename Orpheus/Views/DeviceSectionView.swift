@@ -125,8 +125,9 @@ struct DeviceSectionView: View {
         VStack(spacing: 4) {
             ForEach(state.devices) { device in
                 DeviceOptionRow(
-                    device: device,
-                    scope: role.scope,
+                    symbolName: device.transport.symbolName(for: role.scope),
+                    name: device.name,
+                    detail: device.transport.displayName,
                     isSelected: device.id == state.selectedID
                 ) {
                     onSelect(device.id)
@@ -157,9 +158,11 @@ struct DeviceSectionView: View {
 }
 
 /// One selectable device in an expanded device list.
-private struct DeviceOptionRow: View {
-    let device: AudioDevice
-    let scope: DeviceScope
+struct DeviceOptionRow: View {
+    let symbolName: String
+    let name: String
+    /// Read by VoiceOver after the name, for example the transport type.
+    let detail: String
     let isSelected: Bool
     let action: () -> Void
 
@@ -169,12 +172,12 @@ private struct DeviceOptionRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                Image(systemName: device.transport.symbolName(for: scope))
+                Image(systemName: symbolName)
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(isSelected ? theme.accentSuccess : theme.textSecondary)
                     .frame(width: 18)
                     .accessibilityHidden(true)
-                Text(device.name)
+                Text(name)
                     .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
                     .foregroundStyle(theme.textPrimary)
                     .lineLimit(1)
@@ -195,8 +198,8 @@ private struct DeviceOptionRow: View {
         }
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
-        .accessibilityLabel(device.name)
-        .accessibilityValue(device.transport.displayName)
+        .accessibilityLabel(name)
+        .accessibilityValue(detail)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

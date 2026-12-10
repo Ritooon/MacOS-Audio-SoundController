@@ -146,10 +146,12 @@ struct MenuContentView: View {
     private func appRow(_ state: AppAudioModel.AppState) -> some View {
         AppRowView(
             state: state,
-            deviceName: audio.output.selectedDevice?.name,
+            devices: audio.output.devices,
+            systemDevice: audio.output.selectedDevice,
             onVolumeChange: { appAudio.setVolume($0, for: state.id) },
             onToggleMute: { appAudio.toggleMute(for: state.id) },
-            onReset: { appAudio.reset(state.id) }
+            onReset: { appAudio.reset(state.id) },
+            onSelectDevice: { appAudio.setOutputDevice($0, for: state.id) }
         )
     }
 
@@ -193,7 +195,7 @@ struct MenuContentView: View {
 
     private var capturePermissionHint: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("No sound reaches Orpheus. Allow it under Privacy & Security › Screen & System Audio Recording, or reset the app to 100 %.")
+            Text("No sound reaches Orpheus. Allow it under Privacy & Security › Screen & System Audio Recording, or reset the app to 100 % and the system output.")
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(theme.accentInfo)
                 .fixedSize(horizontal: false, vertical: true)
